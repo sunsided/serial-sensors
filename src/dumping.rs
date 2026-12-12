@@ -126,6 +126,7 @@ fn map_data(data: &SensorData) -> SensorDataType {
         SensorData::TemperatureI16(_) => SensorDataType("temp"),
         SensorData::GyroscopeI16(_) => SensorDataType("gyro"),
         SensorData::HeadingI16(_) => SensorDataType("heading"),
+        SensorData::DistanceU16(_) => SensorDataType("dist"),
         SensorData::EulerAnglesF32(_) => SensorDataType("euler"),
         SensorData::OrientationQuaternionF32(_) => SensorDataType("quat"),
         SensorData::LinearRanges(_) => SensorDataType("lranges"),
@@ -143,6 +144,7 @@ fn create_header_row(data: &Version1DataFrame) -> Option<Vec<u8>> {
         SensorData::TemperatureI16(_) => row.push_str(",temp,converted_temp"),
         SensorData::GyroscopeI16(_) => row.push_str(",x,y,z,converted_x,converted_y,converted_z"),
         SensorData::HeadingI16(_) => row.push_str(",heading,converted_heading"),
+        SensorData::DistanceU16(_) => row.push_str(",distance,converted_distance"),
         SensorData::EulerAnglesF32(_) => row.push_str(",x,y,z,converted_x,converted_y,converted_z"),
         SensorData::OrientationQuaternionF32(_) => row.push_str(",a,b,c,d,converted_a,converted_b,converted_c,converted_d"),
         SensorData::LinearRanges(_) => row.push_str(",resolution_bits,scale_op,scale,scale_raw,scale_decimals,offset,offset_raw,offset_decimals"),
@@ -191,6 +193,10 @@ fn create_data_row(
             row.push_str(&format!("{}", heading.value));
             csv_convert_push_scalar(&mut row, &heading, &ranges)
         }
+        SensorData::DistanceU16(distance) => {
+            row.push_str(&format!("{}", distance.value));
+            csv_convert_push_scalar(&mut row, &distance, &ranges)
+        }
         SensorData::EulerAnglesF32(vec) => {
             row.push_str(&format!("{},{},{}", vec.x, vec.y, vec.z));
             csv_convert_push_vec3(&mut row, &vec, &ranges)
@@ -238,13 +244,15 @@ fn decode_device_time(data: &Version1DataFrame) -> f64 {
     }
 }
 
-fn csv_convert_push_scalar(
+fn csv_convert_push_scalar<T>(
     string: &mut String,
-    vec: &ScalarData<i16>,
+    vec: &ScalarData<T>,
     ri: &Option<&LinearRangeInfo>,
-) {
+) where
+    T: Into<f32> + Copy,
+{
     if let Some(ri) = ri {
-        let x = ri.convert(vec.value as f32);
+        let x = ri.convert(vec.value.into());
         string.push_str(&format!(",{}", x))
     } else {
         string.push(',')

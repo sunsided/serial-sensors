@@ -63,7 +63,7 @@ pub async fn decoder(
                             // ignored
                             log::error!("Received data was corrupt");
                         }
-                        DeserializationError::BincodeError(e) => {
+                        DeserializationError::Decoding(e) => {
                             log::error!("Binary coding error detected: {e}");
                             buffer.clear();
                         }
