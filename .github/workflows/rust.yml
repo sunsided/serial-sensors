@@ -38,6 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install fontconfig headers
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - name: Check format
         run: cargo fmt --check
       - name: Clippy
@@ -51,6 +53,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install fontconfig headers
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - name: Build documentation
         run: cargo doc --all-features --document-private-items
 
@@ -64,6 +68,8 @@ jobs:
         features: [ [ "--all-features" ], [ "--no-default-features", '--features=tui' ], [ "--no-default-features", '--features=dump' ], [ "--no-default-features", '--features=analyze' ] ]
     steps:
       - uses: actions/checkout@v4
+      - name: Install fontconfig headers
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev
       - name: Clippy
         run: cargo clippy ${{ join(matrix.features, ' ') }}
       - name: Install dependencies
